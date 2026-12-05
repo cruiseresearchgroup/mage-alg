@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAGE · Algorithm and code · CRUISE Research Group</title>
+<meta name="description" content="MAGE: Multi-Agent Self-Evolution with Co-Evolutionary Knowledge Graphs. Installation, benchmarks, evaluation and source code.">
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{background:#fbfcfa;color:#172e31;font:17px/1.65 system-ui,sans-serif;margin:0}
+a{color:#245c50;text-underline-offset:4px}a:hover{color:#944020}a:focus-visible{outline:3px solid #468c70;outline-offset:4px}
+header{background:#172e31;color:white}.wrap,main{width:min(1140px,90%);margin:auto}.wrap{padding:45px 0 52px}
+.eyebrow{letter-spacing:.14em;font:600 14px/1.5 monospace;color:#b9f075}h1{max-width:960px;font-size:clamp(32px,4.4vw,57px);line-height:1.13;letter-spacing:-.04em;margin:24px 0 20px}
+header p{color:#d4e5df}.links{display:flex;align-items:center;flex-wrap:wrap;gap:14px 26px;margin-top:30px}.links a{color:white;font-weight:600}
+.links a:first-child{background:#b9f075;color:#172e31;padding:11px 20px;border-radius:7px;text-decoration:none}
+main{display:grid;grid-template-columns:218px minmax(0,1fr);gap:55px;padding:46px 0 100px}nav{position:sticky;top:30px;align-self:start;border-left:2px solid #c4d7d0;padding-left:18px}
+nav a{display:block;font-size:15px;padding:5px 0;text-decoration:none}nav a:hover{text-decoration:underline}article{min-width:0;overflow-wrap:anywhere}
+h2,h3{line-height:1.25;letter-spacing:-.03em}h2{font-size:32px;border-top:1px solid #d8e1df;padding-top:32px;margin:48px 0 18px}h2:first-child{border:0;margin:0;padding:0}
+h3{margin-top:34px}code{font-size:.9em;background:#eaf2ed;padding:2px 4px;border-radius:4px}pre,.wide{overflow:auto}pre{background:#182f31;color:#f4fbef;padding:20px;border-radius:9px;line-height:1.55}pre code{background:none;padding:0}
+table{font-size:15px;border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #d8e1df;padding:11px 13px}th{background:#eaf2ed}td:first-child{white-space:nowrap}
+@media(max-width:800px){main{display:block;padding-top:24px}nav{position:static;display:flex;flex-wrap:wrap;gap:3px 18px;margin-bottom:32px}body{font-size:16px}.wrap{padding:32px 0}}
+</style></head><body>
+<header><div class="wrap"><div class="eyebrow">CRUISE RESEARCH GROUP &nbsp; / &nbsp; NEURIPS 2026</div>
+<h1>MAGE: Multi-Agent Self-Evolution with Co-Evolutionary Knowledge Graphs</h1><p>Ruiyi Yang, Zechen Li, Hao Xue, Imran Razzak, and Flora D. Salim</p>
+<div class="links"><a href="https://github.com/cruiseresearchgroup/mage-alg">View code on GitHub ↗</a><a href="https://cruiseresearchgroup.github.io/mage-demo/">Interactive demo</a>
+<a href="https://arxiv.org/abs/2605.10064">Paper</a><a href="https://arxiv.org/pdf/2605.10064">PDF</a></div></div></header>
+<main><nav aria-label="On this page"><a href="#what-mage-does">What MAGE does</a><a href="#repository-contents">Repository contents</a><a href="#installation">Installation</a><a href="#quick-start-no-api-or-dataset-required">Quick start</a><a href="#run-mage">Run MAGE</a><a href="#tests">Tests</a><a href="#citation">Citation</a></nav><article><h2 id="what-mage-does">What MAGE does</h2>
+<p>MAGE (Multi-Agent Graph-guided Evolution) improves a frozen language-model agent by evolving its external knowledge and decision policies. EvoKG connects four kinds of knowledge: <strong>capabilities, tasks, experiences, and environments</strong>. A stronger teacher supplies corrections for failures, while the learner contributes its own successful reasoning traces. The learner retrieves relevant experience to guide subsequent tasks.</p>
+<p>Multiple agents coordinate skill discovery, curriculum selection, exploration, evaluation, and graph updates. Task-level search and skill-level strategy bandits adapt from the reward stream alongside the graph. The paper studies this process across nine benchmarks covering reasoning, question answering, spatiotemporal tasks, finance, medicine, survival, and web navigation. See the <a href="https://arxiv.org/abs/2605.10064">paper</a> for the analysis and evaluation.</p>
+<h2 id="repository-contents">Repository contents</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mage/core/</code></td>
+<td>EvoKG schemas, graph operations, evolution loops, and bandit policies</td>
+</tr>
+<tr>
+<td><code>mage/agents/</code></td>
+<td>Discovery, navigator, explorer, learner, critic, and curator</td>
+</tr>
+<tr>
+<td><code>mage/environments/</code></td>
+<td>Reasoning and interactive environment adapters, plus a toy grid world</td>
+</tr>
+<tr>
+<td><code>mage/tools/</code></td>
+<td>Tool registry, computation tools, retrieval, and tool execution</td>
+</tr>
+<tr>
+<td><code>mage/utils/</code></td>
+<td>LLM backends, embedding retrieval, and answer judging</td>
+</tr>
+<tr>
+<td><code>mage/training/</code></td>
+<td>Optional SFT/GRPO implementations used by training-based learner variants</td>
+</tr>
+<tr>
+<td><code>configs/</code></td>
+<td>Editable configurations for nine benchmark environments</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>Toy demo, main evolution entry point, and held-out evaluation</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Graph and experience-bandit unit tests</td>
+</tr>
+</tbody>
+</table></div>
+<p>The paper's frozen-learner setup uses <code>learner.type: routed</code>. The package also retains the ICL and training-based learner implementations. Configuration headers identify their original source configurations; output names and local endpoints have been normalized for this release.</p>
+<p>This repository contains source code, configuration, and documentation. Datasets, experiment results, model weights, logs, saved graphs, generated tools, and retrieval caches are excluded. Running experiments creates local artifacts under the ignored <code>experiments/</code> directory; generated tools and Wikipedia caches are also ignored.</p>
+<h2 id="installation">Installation</h2>
+<p>Use Python 3.10 or newer. Run commands from the repository root.</p>
+<pre><code class="language-bash">git clone https://github.com/cruiseresearchgroup/mage-alg.git
+cd mage-alg
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[llm,dev]'
+</code></pre>
+<p>The <code>llm</code> extra provides API clients, dataset loading, and embedding retrieval. Optional extras are <code>crafter</code> for the Crafter adapter, <code>spatial</code> for spatial computation, and <code>quantization</code> for local 4-bit model loading. Local model inference requires hardware suitable for the chosen model; an OpenAI-compatible inference server can host the learner separately.</p>
+<h2 id="quick-start-no-api-or-dataset-required">Quick start: no API or dataset required</h2>
+<pre><code class="language-bash">python scripts/run_toy_evolution.py 3
+</code></pre>
+<p>This runs three iterations with stub agents in a toy grid world, exercising the graph and evolution loop. It is a functional demo; benchmark runs use the main entry point below.</p>
+<h2 id="run-mage">Run MAGE</h2>
+<ol>
+<li>
+<p>Set the teacher credential:</p>
+<pre><code class="language-bash">export ANTHROPIC_API_KEY='your-api-key'
+</code></pre>
+</li>
+<li>
+<p>Start your learner's OpenAI-compatible inference service. Edit <code>llm.weak.model</code> and <code>llm.weak.base_url</code> in the selected YAML to match that service. The example endpoint is <code>http://localhost:8000/v1</code>. Set <code>OPENAI_API_KEY</code> if the endpoint requires authentication. Set <code>llm.strong.model</code> to the teacher model you intend to use; the supplied IDs reflect the source configurations.</p>
+</li>
+<li>
+<p>Run evolution, for example on GSM8K:</p>
+<pre><code class="language-bash">python scripts/run_evolution_v2.py --config configs/gsm8k.yaml --iterations 10 --seed 42
+</code></pre>
+</li>
+</ol>
+<p>The configuration controls the environment, data split, task budget, learner routing and memory options, curriculum, and number of iterations. <code>experiment.output_dir</code> determines where the run stores its graph, policies, and logs. Re-running a directory can reuse discovery and generated state; use a fresh output directory for an independent run.</p>
+<h3>Benchmark setup</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Config</th>
+<th>Data and environment setup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gsm8k.yaml</code></td>
+<td>GSM8K; loaded through Hugging Face Datasets</td>
+</tr>
+<tr>
+<td><code>hotpotqa.yaml</code></td>
+<td>HotpotQA; loaded through Hugging Face Datasets</td>
+</tr>
+<tr>
+<td><code>webqa.yaml</code></td>
+<td>WebQuestions; loaded through Hugging Face Datasets</td>
+</tr>
+<tr>
+<td><code>realmath.yaml</code></td>
+<td>RealMath; loaded through Hugging Face Datasets</td>
+</tr>
+<tr>
+<td><code>finqa.yaml</code></td>
+<td>FinQA; loaded through Hugging Face Datasets</td>
+</tr>
+<tr>
+<td><code>medqa.yaml</code></td>
+<td>MedQA; loaded through Hugging Face Datasets</td>
+</tr>
+<tr>
+<td><code>stbench.yaml</code></td>
+<td>Supply benchmark split files in <code>environment.data_dir</code> (default: <code>data/stbench/splits</code>)</td>
+</tr>
+<tr>
+<td><code>crafter.yaml</code></td>
+<td>Install <code>pip install -e '.[crafter]'</code></td>
+</tr>
+<tr>
+<td><code>webshop.yaml</code></td>
+<td>Install WebShop with its data and search dependencies; set <code>WEBSHOP_DIR</code> to its checkout</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the optional ST-Reasoner computation pipeline, set <code>ST_REASONER_DIR</code> to a checkout exposing <code>tools.spatial_ops</code>, <code>tools.temporal_ops</code>, <code>tools.graph_ops</code>, and <code>tools.stats_ops</code>. These external tools and benchmark datasets are obtained separately. The built-in MAGE tool registry remains in <code>mage/tools/st_tools.py</code>.</p>
+<p>Some configurations enable retrieval from a teacher rationale pool. Such pools are generated artifacts and are excluded; the retrieval implementation falls back to training examples when a pool is absent. Consult the paper and configure the same data, models, and retrieval resources when reproducing a specific setting.</p>
+<h3>Held-out evaluation</h3>
+<p><code>scripts/eval_held_out.py</code> supports GSM8K, HotpotQA, WebQuestions, RealMath, and STBench. Reserve examples by setting <code>environment.max_instances</code> and <code>environment.held_out_size</code> before evolution. Their sum must fit the selected dataset split. Use the same configuration and seed for evolution and evaluation, with <code>--num-test</code> matching the reserved size.</p>
+<p>For example, set <code>max_instances: 1000</code> and <code>held_out_size: 100</code> in <code>configs/gsm8k.yaml</code>, run evolution into a fresh output directory, then evaluate:</p>
+<pre><code class="language-bash">python scripts/eval_held_out.py \
+  --config configs/gsm8k.yaml \
+  --experiment experiments/gsm8k \
+  --num-test 100
+</code></pre>
+<p>The evaluator loads the latest saved iteration by default; <code>--iter N</code> selects one explicitly.</p>
+<h2 id="tests">Tests</h2>
+<pre><code class="language-bash">python -m pytest tests -q
+</code></pre>
+<h2 id="citation">Citation</h2>
+<p>If you use MAGE, please cite the paper. The BibTeX below identifies the arXiv version; the paper has been accepted at NeurIPS 2026.</p>
+<pre><code class="language-bibtex">@misc{yang2026mage,
+  title         = {{MAGE}: Multi-Agent Self-Evolution with Co-Evolutionary Knowledge Graphs},
+  author        = {Ruiyi Yang and Zechen Li and Hao Xue and Imran Razzak and Flora D. Salim},
+  year          = {2026},
+  eprint        = {2605.10064},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  doi           = {10.48550/arXiv.2605.10064},
+  url           = {https://arxiv.org/abs/2605.10064},
+  note          = {Accepted at NeurIPS 2026}
+}
+</code></pre>
+</article></main></body></html>
